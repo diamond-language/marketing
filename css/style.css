@@ -474,7 +474,7 @@ img, svg {
 
 .repl-examples {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   padding: 10px 16px 4px;
   border-top: 1px solid var(--border-soft);
@@ -1513,4 +1513,45 @@ section {
 /* Short inline code in a card reads as one token: never break it across lines. */
 .new-card p code {
   white-space: nowrap;
+}
+
+/* Narrated examples: each step is a bubble explaining it, then the lines it typed and their
+   output. The window is too narrow for the bubble to sit beside the code, so it sits above,
+   pointing down at it. */
+.repl-step {
+  margin: 0 0 10px;
+}
+
+.repl-note {
+  position: relative;
+  margin: 4px 0 8px;
+  padding: 6px 11px;
+  max-width: 34rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  /* 12% of the blue over the window's --bg-raised, opaque so the arrow can match it. */
+  background: #172439;
+  border: 1px solid rgba(91, 157, 255, 0.4);
+  border-radius: var(--radius-sm);
+}
+
+.repl-note::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: #172439;
+  border-right: 1px solid rgba(91, 157, 255, 0.4);
+  border-bottom: 1px solid rgba(91, 157, 255, 0.4);
+  transform: rotate(45deg);
+}
+
+@media (max-width: 420px) {
+  .repl-examples {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
