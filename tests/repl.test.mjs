@@ -2,20 +2,12 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {before, beforeEach, test} from 'node:test';
 import {DiamondRepl} from '../js/diamond-wasm.js';
+import {EXAMPLES} from '../js/repl-examples.js';
 
 // Exercise the actual homepage examples and shipped module, without a browser
 // or external dependencies. Visual and keyboard browser checks remain manual.
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const entities = {amp: '&', quot: '"', apos: "'", lt: '<', gt: '>'};
-function decode(value) {
-  return value.replace(/&#(x[\da-f]+|\d+);|&(amp|quot|apos|lt|gt);/gi,
-    (_, number, named) => number
-      ? String.fromCodePoint(number[0].toLowerCase() === 'x'
-        ? parseInt(number.slice(1), 16) : Number(number))
-      : entities[named.toLowerCase()]);
-}
-const examples = [...html.matchAll(/data-repl-example="([^"]*)"/g)]
-  .map((match) => decode(match[1]));
+const chips = [...html.matchAll(/data-repl-example="([^"]*)"/g)].map((match) => match[1]);
 let repl;
 before(async () => {
   repl = await DiamondRepl.load(await readFile(new URL('../wasm/diamond.wasm', import.meta.url)));
@@ -25,32 +17,54 @@ before(async () => {
 });
 beforeEach(() => repl.reset());
 
-test('all homepage chips have an expected outcome', () => assert.equal(examples.length, 6));
-const outcomes = [
-  ['Classes', 'Rex says woof'],
-  ['Types', null],
-  ['Blocks', '30'],
-  ['Structs', 'Point(x: 1, y: 2)'],
-  ['Mjolnir', '[Ada]'],
-  ['Errors', 'rescued: negative'],
-];
-for (const [index, [name, expected]] of outcomes.entries()) {
-  test(`homepage ${name} example`, () => {
-    let result;
-    const results = [];
-    // Every line is submitted, as js/repl.js does; comment lines print nothing.
-    for (const line of examples[index].split('\n')) {
-      const each = repl.submit(line);
-      // A comment prints nothing: no output at the prompt, a continuation inside an entry.
-      if (/^\s*#/.test(line)) assert(each.kind === 'continue' || (each.kind === 'ok' && each.text === ''));
-      else results.push(result = each);
-    }
-    if (name === 'Types') {
-      // The call that may pass nil is rejected; the narrowed one runs.
-      assert(results.some((each) => each.kind === 'error' && /expected String, got String \| Nil/.test(each.text)));
-      assert.deepEqual(result, {kind: 'ok', text: 'hello, Ada'});
+// Runs a step the way js/repl.js does: every line of its code submitted in turn. Returns the
+// result of the last line, which is what the step shows.
+const runStep = (step) => {
+  let result;
+  for (const line of step.code.split('\n')) result = repl.submit(line);
+  return result;
+};
+
+test('every chip names an example, and every example has a chip', () => {
+  assert.deepEqual(chips, EXAMPLES.map((example) => example.id));
+  for (const example of EXAMPLES) {
+    assert(example.steps.length > 0, example.id);
+    for (const step of example.steps) assert(step.note && step.code, example.id);
+  }
+});
+
+// What the last line of each example shows.
+const outcomes = {
+  types: '19.75',
+  nil: 'hello, Ada',
+  classes: 'Rex says woof',
+  blocks: '30',
+  structs: 'Point(x: 1, y: 2)',
+  mjolnir: '[Ada]',
+  errors: 'rescued: negative',
+};
+for (const example of EXAMPLES) {
+  test(`homepage ${example.label} example`, () => {
+    const results = example.steps.map(runStep);
+    // Every step finishes its entry: none leaves the REPL waiting for more input.
+    for (const result of results) assert.notEqual(result.kind, 'continue', example.id);
+    const last = results.at(-1);
+    if (example.id === 'types') assert.equal(last.text, 'adding up [12.5, 7.25]\n19.75');
+    else assert.deepEqual(last, {kind: 'ok', text: outcomes[example.id]});
+    // Only the steps written to fail do.
+    const failing = results.flatMap((result, index) => (result.kind === 'error' ? [index] : []));
+    if (example.id === 'types') {
+      // The untyped call runs, printing, then fails; the typed one is rejected before it runs.
+      assert.deepEqual(failing, [2, 4]);
+      assert.equal(results[2].output, 'adding up 12.50\n');
+      assert.match(results[2].text, /undefined method 'sum' for String/);
+      assert.match(results[4].text, /expected Array\[Float\], got String/);
+      assert.doesNotMatch(results[4].text, /adding up/);
+    } else if (example.id === 'nil') {
+      assert.deepEqual(failing, [2]);
+      assert.match(results[2].text, /expected String, got String \| Nil/);
     } else {
-      assert.deepEqual(result, {kind: 'ok', text: expected});
+      assert.deepEqual(failing, []);
     }
   });
 }

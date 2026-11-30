@@ -1,6 +1,10 @@
 // The homepage REPL: a terminal-style window over js/diamond-wasm.js. The WebAssembly module is
 // fetched when the page is idle (or on first interaction), never blocking first paint.
 import { DiamondRepl } from './diamond-wasm.js';
+import { EXAMPLES } from './repl-examples.js';
+
+// The example the REPL opens on, run as soon as the interpreter loads.
+const INTRO = 'types';
 
 const root = document.querySelector('[data-repl]');
 if (root) {
@@ -16,8 +20,12 @@ if (root) {
   let repl = null;
   let loading = null;
   let busy = false;
+  // Where printed lines go: the scrollback, or the current narrated step's group inside it.
+  let sink = scrollback;
+  // Set once the visitor types or picks an example, so the intro never replaces their work.
+  let touched = false;
 
-  // Coloured text for a line of source, from the lexer inside the module.
+  // Coloured text for source, from the lexer inside the module.
   const colored = (instance, text) => {
     const fragment = document.createDocumentFragment();
     for (const segment of instance.highlight(text)) {
@@ -32,7 +40,7 @@ if (root) {
 
   // Completion: candidates for the word before the caret, from the same engine as the terminal
   // REPL's Tab key. The best match shows as faint text after the caret and a short list opens
-  // when there are several. Tab (or the right arrow at the end of the line) takes the selected
+  // when there are several. Tab (or the right arrow at the end of the input) takes the selected
   // one, the up and down arrows move through the list, Escape closes it.
   const MAX_LISTED = 6;
   let completion = null;          // { value, prefix, labels, selected } for the text it was computed from
@@ -44,7 +52,7 @@ if (root) {
   };
 
   // Repaints the layer behind the input. It wraps exactly as the textarea does and sets the
-  // field's height, so a long line grows onto more rows instead of running off the edge.
+  // field's height, so a long line or an added line grows the field instead of running off it.
   const paint = () => {
     if (!repl || !highlightEl) return;
     const content = colored(repl, input.value);
@@ -55,6 +63,8 @@ if (root) {
       span.textContent = ghost;
       content.append(span);
     }
+    // A trailing newline draws no row of its own; give the empty last line something to hold.
+    if (input.value.endsWith('\n')) content.append('​');
     highlightEl.replaceChildren(content);
   };
 
@@ -84,10 +94,12 @@ if (root) {
       });
       return item;
     }));
-    // Lines the list up with the word being completed, on whichever row it wrapped onto (the input
-    // is monospace and breaks at any character, so a row holds a fixed number of characters).
+    // Lines the list up with the word being completed, on whichever row of the last line it
+    // wrapped onto (the input is monospace and breaks at any character, so a row holds a fixed
+    // number of characters).
     const columns = Math.max(1, Math.floor(input.clientWidth / charWidth()));
-    listEl.style.left = `${(input.value.length - prefix.length) % columns}ch`;
+    const lastLine = input.value.slice(input.value.lastIndexOf('\n') + 1);
+    listEl.style.left = `${(lastLine.length - prefix.length) % columns}ch`;
   };
 
   let measuredCharWidth = 0;
@@ -142,12 +154,14 @@ if (root) {
     }, 90);
   };
 
+  const scrollToEnd = () => { scrollback.scrollTop = scrollback.scrollHeight; };
+
   const print = (text, className = '') => {
     const line = document.createElement('div');
     line.className = 'repl-line ' + className;
     line.textContent = text;
-    scrollback.append(line);
-    scrollback.scrollTop = scrollback.scrollHeight;
+    sink.append(line);
+    scrollToEnd();
   };
 
   const load = () => {
@@ -161,7 +175,7 @@ if (root) {
       .then(([instance, files]) => {
         for (const [path, text] of Object.entries(files)) instance.addFile(path, text);
         repl = instance;
-        statusEl.textContent = 'Nothing you type leaves this page.';
+        statusEl.textContent = 'Nothing you type leaves this page. Shift+Enter adds a line.';
         input.disabled = false;
         return instance;
       })
@@ -181,57 +195,64 @@ if (root) {
     prompt.className = 'repl-prompt';
     prompt.textContent = promptEl.textContent;
     row.append(prompt, colored(instance, line));
-    scrollback.append(row);
+    sink.append(row);
   };
 
-  const submit = async (line) => {
-    const instance = repl || await load().catch(() => null);
-    if (!instance) return;
+  const submitLine = (instance, line) => {
     echo(instance, line);
     try {
       const result = instance.submit(line);
       if (result.kind === 'ok' && result.text) print(result.text);
-      else if (result.kind === 'error') print(result.text, 'repl-error');
+      else if (result.kind === 'error') {
+        if (result.output) print(result.output.replace(/\n$/, ''));
+        print(result.text, 'repl-error');
+      }
     } catch (error) {
       print(String(error.message || error), 'repl-error');
     }
     promptEl.textContent = instance.prompt;
-    scrollback.scrollTop = scrollback.scrollHeight;
+    scrollToEnd();
+  };
+
+  // Runs the input's text: each line in turn, as if typed and entered one by one, so an
+  // unfinished entry continues at the `...` prompt just as in the terminal.
+  const submitText = async (text) => {
+    const instance = repl || await load().catch(() => null);
+    if (!instance) return;
+    for (const line of text.replace(/\r\n?/g, '\n').split('\n')) submitLine(instance, line);
+  };
+
+  const run = async (text) => {
+    if (text.trim()) { history.push(text); cursor = history.length; }
+    busy = true;
+    await submitText(text);
+    busy = false;
   };
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (busy) return;
-    const line = input.value;
+    touched = true;
+    const text = input.value;
     input.value = '';
     clearCompletion();
-    if (line.trim()) { history.push(line); cursor = history.length; }
-    busy = true;
-    await submit(line);
-    busy = false;
+    await run(text);
+    paint();
     input.focus();
   });
 
   for (const type of ['scroll', 'keyup', 'click']) input.addEventListener(type, paint);
-  // The field is a textarea so long lines can wrap, but it holds one line. A newline that still
-  // gets in (a paste, or a phone keyboard's Enter) submits every line before it, as typing would.
-  const takeNewlines = async () => {
-    if (busy || !input.value.includes('\n')) return;
-    const lines = input.value.split(/\r?\n/);
-    input.value = lines.pop();
-    clearCompletion();
-    busy = true;
-    for (const line of lines) {
-      if (line.trim()) { history.push(line); cursor = history.length; }
-      await submit(line);
-    }
-    busy = false;
-    paint();
-    input.focus();
-  };
 
-  input.addEventListener('input', () => {
-    if (input.value.includes('\n')) { takeNewlines(); return; }
+  input.addEventListener('input', (event) => {
+    touched = true;
+    // A phone keyboard's Enter can arrive as an inserted line break with no Enter keydown to
+    // catch. It submits, as Enter does; Shift+Enter is handled below and never gets here.
+    if (event.inputType === 'insertLineBreak') {
+      const at = input.selectionStart;
+      if (input.value[at - 1] === '\n') input.value = input.value.slice(0, at - 1) + input.value.slice(at);
+      form.requestSubmit();
+      return;
+    }
     if (completion && input.value !== completion.value) completion = null;
     renderList();
     paint();
@@ -239,9 +260,20 @@ if (root) {
   });
   input.addEventListener('blur', () => { if (completion) clearCompletion(); });
 
+  // Whether the caret is on the input's first or last line: the arrows step through history
+  // only from there, and otherwise move between the lines being written.
+  const onFirstLine = () => !input.value.slice(0, input.selectionStart).includes('\n');
+  const onLastLine = () => !input.value.slice(input.selectionEnd).includes('\n');
+
   input.addEventListener('keydown', (event) => {
+    if (narration) { narration.fast = true; event.preventDefault(); return; }
     if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault();
+      if (event.shiftKey) {
+        input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end');
+        clearCompletion();
+        return;
+      }
       form.requestSubmit();
       return;
     }
@@ -260,33 +292,92 @@ if (root) {
         return;
       }
     }
-    if (event.key === 'ArrowUp' && cursor > 0) {
+    if (event.key === 'ArrowUp' && cursor > 0 && onFirstLine()) {
       cursor--; input.value = history[cursor]; clearCompletion(); event.preventDefault();
-    } else if (event.key === 'ArrowDown' && cursor < history.length) {
+    } else if (event.key === 'ArrowDown' && cursor < history.length && onLastLine()) {
       cursor++; input.value = history[cursor] ?? ''; clearCompletion(); event.preventDefault();
     }
   });
 
-  // Example chips feed a short script, one line at a time, as if typed.
+  // Narrated examples. Each step's note appears in a bubble, then its code is typed into the
+  // input and run, its lines and output collected under the bubble. A key press, a click in
+  // the window or another example finishes the rest at once; so does reduced motion.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let narration = null;             // { fast } while an example plays
+  let playing = Promise.resolve();
+
+  const pause = (ms) => (narration.fast ? Promise.resolve() : new Promise((resolve) => setTimeout(resolve, ms)));
+
+  const typeOut = async (code) => {
+    // About 25 ms a character, but no step takes much over a second to type.
+    const delay = Math.min(25, 1100 / code.length);
+    for (const char of code) {
+      if (narration.fast) break;
+      input.value += char;
+      paint();
+      await pause(delay);
+    }
+    input.value = code;
+    paint();
+  };
+
+  const playStep = async (instance, step) => {
+    const group = document.createElement('div');
+    group.className = 'repl-step';
+    const note = document.createElement('p');
+    note.className = 'repl-note';
+    note.textContent = step.note;
+    group.append(note);
+    scrollback.append(group);
+    scrollToEnd();
+    // Time to read the note before the code arrives.
+    await pause(Math.min(2200, 500 + step.note.length * 18));
+    await typeOut(step.code);
+    await pause(250);
+    input.value = '';
+    paint();
+    sink = group;
+    for (const line of step.code.split('\n')) submitLine(instance, line);
+    sink = scrollback;
+    await pause(600);
+  };
+
+  const play = (id, { instantly = false } = {}) => {
+    const example = EXAMPLES.find((each) => each.id === id);
+    if (!example) return playing;
+    if (narration) narration.fast = true;
+    playing = playing.then(async () => {
+      const instance = repl || await load().catch(() => null);
+      if (!instance) return;
+      busy = true;
+      narration = { fast: instantly || reducedMotion.matches };
+      input.value = '';
+      clearCompletion();
+      instance.reset();
+      promptEl.textContent = instance.prompt;
+      scrollback.textContent = '';
+      for (const step of example.steps) await playStep(instance, step);
+      narration = null;
+      busy = false;
+      // Shown all at once, an example reads best from its beginning.
+      if (instantly) scrollback.scrollTop = 0;
+    });
+    return playing;
+  };
+
   root.querySelectorAll('[data-repl-example]').forEach((button) => {
     button.addEventListener('click', async () => {
-      if (busy) return;
-      busy = true;
-      const instance = repl || await load().catch(() => null);
-      if (instance) {
-        instance.reset();
-        promptEl.textContent = instance.prompt;
-        scrollback.textContent = '';
-        // Comment lines explain the example; the REPL shows them and prints nothing for them.
-        for (const line of button.dataset.replExample.split('\n')) await submit(line);
-      }
-      busy = false;
+      touched = true;
+      await play(button.dataset.replExample);
       input.focus();
     });
   });
+  scrollback.addEventListener('pointerdown', () => { if (narration) narration.fast = true; });
 
   root.addEventListener('pointerdown', () => load().catch(() => {}), { once: true });
   input.addEventListener('focus', () => load().catch(() => {}), { once: true });
   const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 1500));
-  idle(() => load().catch(() => {}));
+  idle(() => load()
+    .then(() => { if (!touched) return play(INTRO, { instantly: true }); })
+    .catch(() => {}));
 }
