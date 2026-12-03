@@ -98,7 +98,7 @@
     <div class="container">
       <div class="hero-inner">
         <div>
-          <span class="eyebrow"><span class="dot"></span> v1.8.0 · open source</span>
+          <span class="eyebrow"><span class="dot"></span> v1.9.0 · open source</span>
           <h1>Real <span class="grad">types</span>.<br>One <span class="grad">binary</span>.<br>Isolated heaps.</h1>
           <p class="lead">d6 is a typed, object-oriented language. The compiler checks the
             annotations you write, a register VM with an optional JIT runs the result, and
@@ -254,23 +254,23 @@ changeset = <span class="tok-const">Mjolnir</span>:<span class="tok-str">:Change
     <div class="container">
       <div class="section-head">
         <h2>Recent changes</h2>
-        <p>d6 1.0 is here: the language and tools of seven release candidates, now with a compatibility promise.</p>
+        <p>New in the latest release. Every 1.x release keeps working code working (<a href="/docs/reference/compatibility.html">what that covers</a>).</p>
       </div>
       <div class="whats-new">
         <article class="new-card">
-          <h3>A stable 1.x</h3>
-          <p>Patch releases fix bugs, minor releases add features, and nothing in 1.x breaks a program,
-            project or cut that works today. <a href="/docs/reference/compatibility.html">What that covers</a>.</p>
+          <h3>Classes are values</h3>
+          <p>Pass a class around like any other value: <code>make(Author)</code>, <code>kind.new()</code>,
+            <code>[Cat, Dog]</code> and <code>when kind</code>. <a href="/docs/api/object.html#classes-as-values">How it works</a>.</p>
         </article>
         <article class="new-card">
-          <h3>Install with mise</h3>
-          <p>Each release ships Linux tarballs with OpenSSL built in. <a href="/docs/guide/getting-started.html#with-mise">mise
-            installs them directly</a> on any recent glibc distribution, or you can unpack them anywhere.</p>
+          <h3>Debian and Ubuntu LTS</h3>
+          <p>Packages for Debian 13 and Ubuntu 24.04 join Ubuntu 26.04 and Fedora, for x86-64 and
+            64-bit ARM. <a href="#install">Download one</a>.</p>
         </article>
         <article class="new-card">
-          <h3>VS Code extension</h3>
-          <p>Highlighting, diagnostics, completion and debugging, now in the
-            <a href="https://marketplace.visualstudio.com/items?itemName=rolld6.d6" target="_blank" rel="noopener">Visual Studio Marketplace</a>.</p>
+          <h3>Faster installs</h3>
+          <p><code>facet install</code> fetches cuts in batches over one connection: a new web project
+            installs in about 2.5 seconds instead of 6.</p>
         </article>
       </div>
 
@@ -904,19 +904,20 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
       <div class="section-head">
         <span class="eyebrow"><span class="dot"></span> Install</span>
         <h2>Build it, run it, ship it</h2>
-        <p>Fedora 44 and 45 and Ubuntu 26.04 install from a package, mise installs d6 on other
+        <p>Fedora 44 and 45, Ubuntu 26.04 and 24.04, and Debian 13 install from a package, mise installs d6 on other
           glibc Linux distributions, and other platforms build from source
           (<a href="/docs/guide/getting-started.html#1-install">how they compare</a>). Bytecode is cached automatically between runs,
           and <code>d6 build</code> produces a self-contained native binary when you're
-          ready to ship. A C23 compiler with <code>#embed</code> support is required
-          (GCC 15+ or Clang 19+) to build from source. On x86-64, the supported baseline is x86-64-v3
+          ready to ship. Building from source needs a C23 compiler
+          (GCC 14+ or Clang 19+). On x86-64, the supported baseline is x86-64-v3
           (AVX2, BMI2, FMA). Pick your platform to get started.</p>
       </div>
 
       <div class="tabs" data-group="install">
         <div class="tabs-nav" role="tablist" aria-label="Supported platforms">
           <button class="tab-btn active" data-tab="fedora" role="tab" aria-selected="true">Fedora</button>
-          <button class="tab-btn" data-tab="ubuntu" role="tab" aria-selected="false">Ubuntu 26.04</button>
+          <button class="tab-btn" data-tab="ubuntu" role="tab" aria-selected="false">Ubuntu</button>
+          <button class="tab-btn" data-tab="debian" role="tab" aria-selected="false">Debian</button>
           <button class="tab-btn" data-tab="mise" role="tab" aria-selected="false">mise</button>
           <button class="tab-btn" data-tab="alpine" role="tab" aria-selected="false">Alpine</button>
           <button class="tab-btn" data-tab="freebsd" role="tab" aria-selected="false">FreeBSD</button>
@@ -932,18 +933,28 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
 
         <div class="tab-panel active" data-panel="fedora">
           <div class="package-download">
-            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v1.8.0/d6-lang-1.8.0-1.fc45.x86_64.rpm"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Fedora 45<small>x86-64 (Intel/AMD)</small></span></a>
-            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v1.8.0/d6-lang-1.8.0-1.fc45.aarch64.rpm">Or get the 64-bit ARM package</a>
+            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang-1.9.0-1.fc45.x86_64.rpm"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Fedora 45<small>x86-64 (Intel/AMD)</small></span></a>
+            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang-1.9.0-1.fc45.aarch64.rpm">Or get the 64-bit ARM package</a>
             <span class="package-alt">Fedora 44:
-              <a href="https://github.com/diamond-language/d6/releases/download/v1.8.0/d6-lang-1.8.0-1.fc44.x86_64.rpm">x86-64</a> ·
-              <a href="https://github.com/diamond-language/d6/releases/download/v1.8.0/d6-lang-1.8.0-1.fc44.aarch64.rpm">64-bit ARM</a></span>
+              <a href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang-1.9.0-1.fc44.x86_64.rpm">x86-64</a> ·
+              <a href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang-1.9.0-1.fc44.aarch64.rpm">64-bit ARM</a></span>
           </div>
         </div>
 
         <div class="tab-panel" data-panel="ubuntu">
           <div class="package-download">
-            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v1.8.0/d6-lang_1.8.0-1_amd64.deb"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Ubuntu<small>x86-64 (Intel/AMD)</small></span></a>
-            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v1.8.0/d6-lang_1.8.0-1_arm64.deb">Or get the 64-bit ARM package</a>
+            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang_1.9.0-1_amd64.deb"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Ubuntu 26.04<small>x86-64 (Intel/AMD)</small></span></a>
+            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang_1.9.0-1_arm64.deb">Or get the 64-bit ARM package</a>
+            <span class="package-alt">Ubuntu 24.04:
+              <a href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang_1.9.0-1.ubuntu24.04_amd64.deb">x86-64</a> ·
+              <a href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang_1.9.0-1.ubuntu24.04_arm64.deb">64-bit ARM</a></span>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="debian">
+          <div class="package-download">
+            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang_1.9.0-1.debian13_amd64.deb"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Debian 13<small>x86-64 (Intel/AMD)</small></span></a>
+            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v1.9.0/d6-lang_1.9.0-1.debian13_arm64.deb">Or get the 64-bit ARM package</a>
           </div>
         </div>
 
