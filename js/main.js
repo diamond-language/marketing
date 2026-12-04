@@ -105,6 +105,7 @@
     if (ua.indexOf('linux') === -1 && plat.indexOf('linux') === -1) return null;
     if (ua.indexOf('fedora') !== -1) return 'fedora';
     if (ua.indexOf('ubuntu') !== -1) return 'ubuntu';
+    if (ua.indexOf('debian') !== -1) return 'debian';
     if (ua.indexOf('alpine') !== -1) return 'alpine';
     if (fontInstalled('Ubuntu') || fontInstalled('Ubuntu Sans')) return 'ubuntu';
     return 'fedora';
