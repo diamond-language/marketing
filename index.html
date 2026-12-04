@@ -223,22 +223,27 @@ sup.add_child(fetch_loop)
           <p><strong>Mjolnir</strong> is a data mapper: entities are plain structs, queries are
             values, and one <code>Repo</code> does the I/O. HTTP servers, routing, GraphQL, jobs,
             Redis and WebSockets are packages too.</p>
-          <pre><code><span class="tok-kw">struct</span> <span class="tok-const">User</span>(id: <span class="tok-const">Int</span>, name: <span class="tok-const">String</span>, email: <span class="tok-const">String</span>)
+          <pre><code>db = <span class="tok-const">Mjolnir</span>.open_sqlite(<span class="tok-str">"app.db"</span>)
+<span class="tok-const">Mjolnir</span>::<span class="tok-const">Migrations</span>.run(db, migrations())
+
+<span class="tok-kw">struct</span> <span class="tok-const">User</span>(id: <span class="tok-const">Int</span>, name: <span class="tok-const">String</span>, email: <span class="tok-const">String</span>)
 <span class="tok-kw">end</span>
-
-users = <span class="tok-const">Mjolnir</span>:<span class="tok-str">:Schema</span>.new(<span class="tok-str">&quot;users&quot;</span>,
-  {<span class="tok-str">&quot;id&quot;</span>: <span class="tok-str">:int</span>, <span class="tok-str">&quot;name&quot;</span>: <span class="tok-str">:string</span>, <span class="tok-str">&quot;email&quot;</span>: <span class="tok-str">:string</span>},
+<span class="tok-kw">def</span> <span class="tok-fn">build_user</span>(row)
+  <span class="tok-const">User</span>.new(row[<span class="tok-str">"id"</span>], row[<span class="tok-str">"name"</span>], row[<span class="tok-str">"email"</span>])
+<span class="tok-kw">end</span>
+users = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Schema</span>.new(<span class="tok-str">"users"</span>,
+  {<span class="tok-str">"id"</span>: <span class="tok-sym">:int</span>, <span class="tok-str">"name"</span>: <span class="tok-sym">:string</span>, <span class="tok-str">"email"</span>: <span class="tok-sym">:string</span>},
   build_user)
-repo = <span class="tok-const">Mjolnir</span>:<span class="tok-str">:Repo</span>.new(db)
+repo = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Repo</span>.new(db)
 
-changeset = <span class="tok-const">Mjolnir</span>:<span class="tok-str">:Changeset</span>.cast(users, <span class="tok-kw">nil</span>, attrs,
-    [<span class="tok-str">&quot;name&quot;</span>, <span class="tok-str">&quot;email&quot;</span>])
-  .validate_required([<span class="tok-str">&quot;name&quot;</span>, <span class="tok-str">&quot;email&quot;</span>])
-  .validate_format(<span class="tok-str">&quot;email&quot;</span>, <span class="tok-str">&quot;@&quot;</span>)
+changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Changeset</span>.cast(users, <span class="tok-kw">nil</span>, attrs,
+    [<span class="tok-str">"name"</span>, <span class="tok-str">"email"</span>])
+  .validate_required([<span class="tok-str">"name"</span>, <span class="tok-str">"email"</span>])
+  .validate_format(<span class="tok-str">"email"</span>, <span class="tok-str">"@"</span>)
 
 <span class="tok-kw">case</span> repo.insert(changeset)
-<span class="tok-kw">when</span> <span class="tok-const">Mjolnir</span>:<span class="tok-str">:Ok</span>  <span class="tok-kw">then</span> <span class="tok-str">&quot;saved&quot;</span>
-<span class="tok-kw">when</span> <span class="tok-const">Mjolnir</span>:<span class="tok-str">:Err</span> <span class="tok-kw">then</span> <span class="tok-str">&quot;rejected&quot;</span>
+<span class="tok-kw">when</span> <span class="tok-const">Mjolnir</span>::<span class="tok-const">Ok</span>  <span class="tok-kw">then</span> <span class="tok-str">"saved"</span>
+<span class="tok-kw">when</span> <span class="tok-const">Mjolnir</span>::<span class="tok-const">Err</span> <span class="tok-kw">then</span> <span class="tok-str">"rejected"</span>
 <span class="tok-kw">end</span></code></pre>
           <p class="familiar-packages"><a href="https://github.com/diamond-language/d6/blob/main/docs/packages.md" target="_blank" rel="noopener">All packages &rarr;</a></p>
         </article>

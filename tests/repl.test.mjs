@@ -39,7 +39,7 @@ const outcomes = {
   nil: 'hello, Ada',
   classes: 'Rex says woof',
   blocks: '30',
-  structs: 'Point(x: 1, y: 2)',
+  structs: 'true',
   mjolnir: '[Ada]',
   errors: 'rescued: negative',
 };

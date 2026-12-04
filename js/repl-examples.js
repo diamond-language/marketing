@@ -97,12 +97,12 @@ export const EXAMPLES = [
         code: 'struct Point(x: Int, y: Int)\nend',
       },
       {
-        note: '== compares field by field, so a separate Point(1, 2) is equal.',
-        code: 'a = Point.new(1, 2)\na == Point.new(1, 2)',
+        note: 'Make one with new. to_s shows its fields.',
+        code: 'a = Point.new(1, 2)\na.to_s()',
       },
       {
-        note: 'to_s shows the fields too.',
-        code: 'a.to_s()',
+        note: '== compares field by field, so a separate Point(1, 2) is equal.',
+        code: 'a == Point.new(1, 2)',
       },
     ],
   },
@@ -115,20 +115,32 @@ export const EXAMPLES = [
         code: 'require_cut "mjolnir"',
       },
       {
-        note: 'Rows come back as plain structs. build_user turns one database row (a Hash) into a User.',
-        code: 'struct User(id: Int, name: String)\nend\ndef build_user(row) = User.new(row["id"], row["name"])',
+        note: 'The tables come from migrations: named steps that each run once, in order. Add a new one for every change.',
+        code: 'def migrations() = [\n  ["001_users", ["CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL)"]]\n]',
       },
       {
-        note: 'The schema names the table, its column types and the row builder.',
-        code: 'users = Mjolnir::Schema.new("users", {"id": :int, "name": :string}, build_user)',
+        note: 'At start-up the app opens its database and migrates it. This one is in memory and lives only in this page.',
+        code: 'db = Mjolnir.open_sqlite(":memory:")\nMjolnir::Migrations.run(db, migrations())',
       },
       {
-        note: 'An in-memory SQLite database that lives only in this page. The Repo does all reads and writes.',
-        code: 'db = SQLite3.open(":memory:")\ndb.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")\nrepo = Mjolnir::Repo.new(db)',
+        note: 'Rows come back as plain structs. The schema names the table, its column types and how to build a User from a row.',
+        code: 'struct User(id: Int, name: String)\nend\ndef build_user(row) = User.new(row["id"], row["name"])\nusers = Mjolnir::Schema.new("users", {"id": :int, "name": :string}, build_user)',
       },
       {
-        note: 'cast keeps only the permitted "name" field, and insert saves it.',
-        code: 'repo.insert(Mjolnir::Changeset.cast(users, nil, {"name": "Ada"}, ["name"]))',
+        note: 'The Repo does every read and write.',
+        code: 'repo = Mjolnir::Repo.new(db)',
+      },
+      {
+        note: 'A changeset keeps only the permitted fields and validates them, so "admin" is dropped. save inserts it and says what happened.',
+        code: 'def save(repo, users, form)\n  changes = Mjolnir::Changeset.cast(users, nil, form, ["name"]).validate_required(["name"])\n  result = repo.insert(changes)\n  case result\n  when Mjolnir::Ok then "saved #{result.value()}"\n  when Mjolnir::Err then "rejected: #{result.error().errors()}"\n  end\nend',
+      },
+      {
+        note: 'Saved, with the id the database gave it.',
+        code: 'save(repo, users, {"name": "Ada", "admin": true})',
+      },
+      {
+        note: 'A blank name never reaches the database.',
+        code: 'save(repo, users, {"name": ""})',
       },
       {
         note: 'Load every user, then keep just the names.',
