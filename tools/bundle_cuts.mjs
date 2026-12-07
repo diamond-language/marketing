@@ -2,7 +2,7 @@
 // the path the module looks for them at (/cuts/NAME/...). Tests and fixtures are left out.
 // Rerun after a release with the d6 checkout's packages/:
 //
-//   node tools/bundle_cuts.mjs ../diamond/packages mjolnir arel
+//   node tools/bundle_cuts.mjs ../d6/packages mjolnir arel
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
