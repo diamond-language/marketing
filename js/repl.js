@@ -3,8 +3,9 @@
 import { DiamondRepl } from './diamond-wasm.js';
 import { EXAMPLES } from './repl-examples.js';
 
-// The example the REPL opens on, run as soon as the interpreter loads.
-const INTRO = 'types';
+// Until the visitor types, the REPL plays its examples in turn, as if each chip were clicked,
+// with this long a pause after each one to read it.
+const ROTATE_PAUSE = 7000;
 
 const root = document.querySelector('[data-repl]');
 if (root) {
@@ -22,7 +23,7 @@ if (root) {
   let busy = false;
   // Where printed lines go: the scrollback, or the current narrated step's group inside it.
   let sink = scrollback;
-  // Set once the visitor types or picks an example, so the intro never replaces their work.
+  // Set once the visitor types in the input, so the rotation never replaces their work.
   let touched = false;
 
   // Coloured text for source, from the lexer inside the module.
@@ -266,6 +267,8 @@ if (root) {
   const onLastLine = () => !input.value.slice(input.selectionEnd).includes('\n');
 
   input.addEventListener('keydown', (event) => {
+    // Typing (not just tabbing through the page) ends the rotation.
+    if (event.key !== 'Tab' && !['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) touched = true;
     if (narration) { narration.fast = true; event.preventDefault(); return; }
     if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault();
@@ -342,14 +345,28 @@ if (root) {
     await pause(600);
   };
 
+  // The chip of the example playing, or of the last one played, stays highlighted.
+  const chips = [...root.querySelectorAll('[data-repl-example]')];
+  let current = null;
+  const highlight = (id) => {
+    current = id;
+    for (const chip of chips) {
+      const on = chip.dataset.replExample === id;
+      chip.classList.toggle('is-active', on);
+      chip.setAttribute('aria-pressed', String(on));
+    }
+  };
+
   const play = (id, { instantly = false } = {}) => {
     const example = EXAMPLES.find((each) => each.id === id);
     if (!example) return playing;
     if (narration) narration.fast = true;
+    clearTimeout(rotateTimer);
     playing = playing.then(async () => {
       const instance = repl || await load().catch(() => null);
       if (!instance) return;
       busy = true;
+      highlight(id);
       narration = { fast: instantly || reducedMotion.matches };
       input.value = '';
       clearCompletion();
@@ -361,23 +378,47 @@ if (root) {
       busy = false;
       // Shown all at once, an example reads best from its beginning.
       if (instantly) scrollback.scrollTop = 0;
+      rotate();
     });
     return playing;
   };
 
-  root.querySelectorAll('[data-repl-example]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      touched = true;
-      await play(button.dataset.replExample);
+  // The rotation: after each example, the next one plays, until the visitor types. It waits
+  // while the pointer is over the REPL, while the REPL is scrolled out of view, and while the
+  // tab is hidden, and it doesn't run at all with reduced motion.
+  let rotateTimer = 0;
+  let hovered = false;
+  let visible = true;
+  const rotate = () => {
+    clearTimeout(rotateTimer);
+    if (touched || reducedMotion.matches) return;
+    rotateTimer = setTimeout(() => {
+      if (touched) return;
+      if (busy || hovered || !visible || document.hidden) { rotate(); return; }
+      const next = (EXAMPLES.findIndex((each) => each.id === current) + 1) % EXAMPLES.length;
+      play(EXAMPLES[next].id);
+    }, ROTATE_PAUSE);
+  };
+  root.addEventListener('pointerenter', () => { hovered = true; });
+  root.addEventListener('pointerleave', () => { hovered = false; });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(root);
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener('click', async () => {
+      await play(chip.dataset.replExample);
       input.focus();
     });
-  });
+  }
   scrollback.addEventListener('pointerdown', () => { if (narration) narration.fast = true; });
 
   root.addEventListener('pointerdown', () => load().catch(() => {}), { once: true });
   input.addEventListener('focus', () => load().catch(() => {}), { once: true });
+  // The first example plays, typed out like the rest, once the interpreter has loaded. With
+  // reduced motion it is shown all at once.
   const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 1500));
   idle(() => load()
-    .then(() => { if (!touched) return play(INTRO, { instantly: true }); })
+    .then(() => { if (!touched && !current) return play(EXAMPLES[0].id, { instantly: reducedMotion.matches }); })
     .catch(() => {}));
 }
