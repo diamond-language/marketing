@@ -3,8 +3,8 @@
 import { DiamondRepl } from './diamond-wasm.js';
 import { EXAMPLES } from './repl-examples.js';
 
-// Until the visitor types, the REPL plays its examples in turn, as if each chip were clicked,
-// with this long a pause after each one to read it.
+// Until the visitor selects or types in the input, the REPL plays its examples in turn, as if
+// each chip were clicked, with this long a pause after each one to read it.
 const ROTATE_PAUSE = 7000;
 
 const root = document.querySelector('[data-repl]');
@@ -383,7 +383,8 @@ if (root) {
     return playing;
   };
 
-  // The rotation: after each example, the next one plays, until the visitor types. It waits
+  // The rotation: after each example, the next one plays, until the visitor selects or types in
+  // the input. It waits
   // while the pointer is over the REPL, while the REPL is scrolled out of view, and while the
   // tab is hidden, and it doesn't run at all with reduced motion.
   let rotateTimer = 0;
@@ -405,10 +406,24 @@ if (root) {
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(root);
   }
 
+  // Selecting the input stops the rotation at once: an example being typed finishes instantly,
+  // so the field is the visitor's. The focus a chip click gives the input afterwards doesn't count.
+  let focusingForChip = false;
+  const stopRotation = () => {
+    if (focusingForChip) return;
+    touched = true;
+    clearTimeout(rotateTimer);
+    if (narration) narration.fast = true;
+  };
+  form.addEventListener('pointerdown', stopRotation);
+  input.addEventListener('focus', stopRotation);
+
   for (const chip of chips) {
     chip.addEventListener('click', async () => {
       await play(chip.dataset.replExample);
+      focusingForChip = true;
       input.focus();
+      focusingForChip = false;
     });
   }
   scrollback.addEventListener('pointerdown', () => { if (narration) narration.fast = true; });
