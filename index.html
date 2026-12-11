@@ -98,7 +98,7 @@
     <div class="container">
       <div class="hero-inner">
         <div>
-          <span class="eyebrow"><span class="dot"></span> v2.2.0 · open source</span>
+          <span class="eyebrow"><span class="dot"></span> v2.3.0 · open source</span>
           <h1>Real <span class="grad">types</span>.<br>One <span class="grad">binary</span>.<br>Isolated heaps.</h1>
           <p class="lead">d6 is a typed, object-oriented language. The compiler checks the
             annotations you write, a register VM with an optional JIT runs the result, and
@@ -616,9 +616,9 @@ half(settings[<span class="tok-str">"port"</span>])                 <span class=
       <div class="internals-grid">
         <div class="internals-card">
           <h3>Ship a binary</h3>
-          <p><code>d6 build</code> embeds the compiled program in a native executable.
-            An installed toolchain links it against a prebuilt runtime kit with one compiler
-            call.</p>
+          <p><code>d6 build</code> appends the compiled program to a copy of <code>d6</code>,
+            so it needs no C compiler. Point <code>--runtime</code> at the <code>d6</code> for
+            another CPU, such as arm64, to build for it.</p>
         </div>
         <div class="internals-card">
           <h3>Isolated threads</h3>
@@ -938,28 +938,28 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
 
         <div class="tab-panel active" data-panel="fedora">
           <div class="package-download">
-            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang-2.2.0-1.fc45.x86_64.rpm"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Fedora 45<small>x86-64 (Intel/AMD)</small></span></a>
-            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang-2.2.0-1.fc45.aarch64.rpm">Or get the 64-bit ARM package</a>
+            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang-2.3.0-1.fc45.x86_64.rpm"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Fedora 45<small>x86-64 (Intel/AMD)</small></span></a>
+            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang-2.3.0-1.fc45.aarch64.rpm">Or get the 64-bit ARM package</a>
             <span class="package-alt">Fedora 44:
-              <a href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang-2.2.0-1.fc44.x86_64.rpm">x86-64</a> ·
-              <a href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang-2.2.0-1.fc44.aarch64.rpm">64-bit ARM</a></span>
+              <a href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang-2.3.0-1.fc44.x86_64.rpm">x86-64</a> ·
+              <a href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang-2.3.0-1.fc44.aarch64.rpm">64-bit ARM</a></span>
           </div>
         </div>
 
         <div class="tab-panel" data-panel="ubuntu">
           <div class="package-download">
-            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang_2.2.0-1_amd64.deb"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Ubuntu 26.04<small>x86-64 (Intel/AMD)</small></span></a>
-            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang_2.2.0-1_arm64.deb">Or get the 64-bit ARM package</a>
+            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang_2.3.0-1_amd64.deb"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Ubuntu 26.04<small>x86-64 (Intel/AMD)</small></span></a>
+            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang_2.3.0-1_arm64.deb">Or get the 64-bit ARM package</a>
             <span class="package-alt">Ubuntu 24.04:
-              <a href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang_2.2.0-1.ubuntu24.04_amd64.deb">x86-64</a> ·
-              <a href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang_2.2.0-1.ubuntu24.04_arm64.deb">64-bit ARM</a></span>
+              <a href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang_2.3.0-1.ubuntu24.04_amd64.deb">x86-64</a> ·
+              <a href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang_2.3.0-1.ubuntu24.04_arm64.deb">64-bit ARM</a></span>
           </div>
         </div>
 
         <div class="tab-panel" data-panel="debian">
           <div class="package-download">
-            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang_2.2.0-1.debian13_amd64.deb"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Debian 13<small>x86-64 (Intel/AMD)</small></span></a>
-            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v2.2.0/d6-lang_2.2.0-1.debian13_arm64.deb">Or get the 64-bit ARM package</a>
+            <a class="btn btn-primary btn-download" href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang_2.3.0-1.debian13_amd64.deb"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8.5M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span class="btn-download-label">Download for Debian 13<small>x86-64 (Intel/AMD)</small></span></a>
+            <a class="package-alt" href="https://github.com/diamond-language/d6/releases/download/v2.3.0/d6-lang_2.3.0-1.debian13_arm64.deb">Or get the 64-bit ARM package</a>
           </div>
         </div>
 
