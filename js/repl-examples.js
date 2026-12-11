@@ -2,7 +2,7 @@
 // shows in a bubble above the lines it typed. Outputs come from running them, never from here:
 // tests/repl.test.mjs runs every step against the shipped module.
 //
-// `types` is the one the page opens on (js/repl.js).
+// They play in this order, the first as soon as the page has loaded the interpreter (js/repl.js).
 export const EXAMPLES = [
   {
     id: 'types',
