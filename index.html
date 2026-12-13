@@ -259,23 +259,27 @@ changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Chan
     <div class="container">
       <div class="section-head">
         <h2>Recent changes</h2>
-        <p>New in the latest release. Every 1.x release keeps working code working (<a href="/docs/reference/compatibility.html">what that covers</a>).</p>
+        <p>Recently added. A patch release never breaks a working program, and a minor release
+          marks anything that does (<a href="/docs/reference/compatibility.html">what that covers</a>).</p>
       </div>
       <div class="whats-new">
         <article class="new-card">
-          <h3>Classes are values</h3>
-          <p>Pass a class around like any other value: <code>make(Author)</code>, <code>kind.new()</code>,
-            <code>[Cat, Dog]</code> and <code>when kind</code>. <a href="/docs/api/object.html#classes-as-values">How it works</a>.</p>
+          <h3>Binaries without a C compiler</h3>
+          <p><code>d6 build</code> copies <code>d6</code> and appends your program: no <code>gcc</code>,
+            no development packages. The binaries ran 9&ndash;19% faster than linked ones.
+            <a href="/docs/reference/release-2.3.0.html#d6-build-without-a-c-compiler">How it works</a>.</p>
         </article>
         <article class="new-card">
-          <h3>Debian and Ubuntu LTS</h3>
-          <p>Packages for Debian 13 and Ubuntu 24.04 join Ubuntu 26.04 and Fedora, for x86-64 and
-            64-bit ARM. <a href="#install">Download one</a>.</p>
+          <h3>Build for another CPU</h3>
+          <p><code>d6 build --runtime</code> appends to another <code>d6</code> of the same version,
+            such as the arm64 one from a release tarball, from any host, macOS included.
+            <a href="/docs/reference/release-2.3.0.html#building-for-another-cpu">An example</a>.</p>
         </article>
         <article class="new-card">
-          <h3>Half the memory</h3>
-          <p>A program keeps far less of what the compiler built: an empty script idles at 14 MB
-            instead of 29, and a GraphQL server at 51 MB instead of 105. <a href="/docs/reference/release-1.9.0.html#half-the-memory">What changed</a>.</p>
+          <h3>Completion while you type</h3>
+          <p>The language server completes <code>receiver.</code>, partial names and unclosed calls
+            in code that doesn't compile yet, and hover shows inferred types.
+            <a href="/docs/reference/release-2.2.0.html#editors">What's new in editors</a>.</p>
         </article>
       </div>
 
@@ -413,7 +417,7 @@ puts(greet_user(<span class="tok-num">1</span>))
 greet(find(<span class="tok-num">2</span>))             <span class="tok-comment"># find can return nil</span></code></pre>
           <div class="code-output" aria-label="Output">
 <div class="out cmd">d6 greet.d6</div>
-<div class="out err">greet.d6:11:1: error: argument 'name' of greet: expected String, got String | Nil</div>
+<div class="out err">greet.d6:14:1: error: argument 'name' of greet: expected String, got String | Nil</div>
 <div class="out dim">greet(find(2))             # find can return nil</div>
 <div class="out dim">^</div>
           </div>
@@ -536,7 +540,7 @@ book = <span class="tok-const">Book</span>.find(<span class="tok-num">1</span>)
 </span><span class="tok-kw">end</span></code></pre>
           <div class="code-output" aria-label="Output">
 <div class="out cmd">d6 models.d6</div>
-<div class="out err">models.d6:23:3: error: argument 'author' of welcome: expected Author, got Book</div>
+<div class="out err">models.d6:26:3: error: argument 'author' of welcome: expected Author, got Book</div>
 <div class="out dim">  welcome(book)                # a Book is not an Author</div>
 <div class="out dim">  ^</div>
           </div>
@@ -596,8 +600,8 @@ half(settings[<span class="tok-str">"port"</span>])                 <span class=
         <li class="stage">
           <span class="stage-step">03</span>
           <h3>Bytecode</h3>
-          <p>About 170 opcodes over 16-bit register operands, cached in a fingerprinted
-            <code>.d6c</code> file next to the source.</p>
+          <p>About 200 opcodes over 16-bit register operands, cached between runs in a
+            fingerprinted <code>.d6c</code> file in <code>~/.cache/d6</code>.</p>
         </li>
         <li class="stage">
           <span class="stage-step">04</span>
@@ -634,7 +638,7 @@ half(settings[<span class="tok-str">"port"</span>])                 <span class=
         <div class="internals-card">
           <h3>Tooling in the box</h3>
           <p>A language server, a Debug Adapter Protocol step debugger, a formatter, and a lexer
-            and parser written in d6 itself.</p>
+            and compiler written in d6 itself.</p>
         </div>
       </div>
     </div>
@@ -930,7 +934,7 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
         </div>
 
         <p class="platform-note">Fedora is the maintainer's own dev machine and Ubuntu runs
-          Skindicate in production, on top of both getting full CI coverage. Alpine, FreeBSD,
+          the package registry and four apps in production, on top of both getting full CI coverage. Alpine, FreeBSD,
           and macOS are currently validated on GitHub Actions only — if you hit a problem
           there, please
           <a href="https://github.com/diamond-language/d6/issues" target="_blank" rel="noopener">open an issue</a>
@@ -1004,13 +1008,13 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
               </div>
               <div class="terminal" id="term-alpine">
                 <div class="line comment"># Install system dependencies (musl -- also needs libucontext)</div>
-                <div class="line">apk add git make gcc musl-dev openssl-dev sqlite-dev libpq-dev \</div>
+                <div class="line">apk add bash git make gcc musl-dev openssl-dev sqlite-dev libpq-dev \</div>
                 <div class="line cont">  mariadb-connector-c-dev zlib-dev libucontext libucontext-dev</div>
                 <div class="line comment gap"># Download the source</div>
                 <div class="line">git clone https://github.com/diamond-language/d6.git</div>
                 <div class="line">cd d6</div>
-                <div class="line comment gap"># Build d6</div>
-                <div class="line">make all facet</div>
+                <div class="line comment gap"># Build d6 (musl takes its ucontext functions from libucontext)</div>
+                <div class="line">make release facet LDLIBS_EXTRA=-lucontext</div>
                 <div class="line comment gap"># Put d6 and facet on PATH</div>
                 <div class="line">export PATH="$PWD/build:$PATH"</div>
               </div>
@@ -1031,13 +1035,13 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
               </div>
               <div class="terminal" id="term-freebsd">
                 <div class="line comment"># Install system dependencies</div>
-                <div class="line">pkg install git gmake sqlite3 openssl postgresql16-client \</div>
+                <div class="line">pkg install bash git gmake sqlite3 openssl postgresql16-client \</div>
                 <div class="line cont">  mariadb-connector-c</div>
                 <div class="line comment gap"># Download the source</div>
                 <div class="line">git clone https://github.com/diamond-language/d6.git</div>
                 <div class="line">cd d6</div>
                 <div class="line comment gap"># Build d6 (FreeBSD's GNU Make is gmake, not make)</div>
-                <div class="line">gmake all facet CC=clang \</div>
+                <div class="line">gmake release facet CC=clang \</div>
                 <div class="line cont">  CPPFLAGS_EXTRA='-I/usr/local/include -I/usr/local/include/mariadb' \</div>
                 <div class="line cont">  LDFLAGS_EXTRA='-L/usr/local/lib -L/usr/local/lib/mariadb'</div>
                 <div class="line comment gap"># Put d6 and facet on PATH</div>
@@ -1068,7 +1072,7 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
                 <div class="line comment gap"># Download and build d6</div>
                 <div class="line">git clone https://github.com/diamond-language/d6.git</div>
                 <div class="line">cd d6</div>
-                <div class="line">make all facet CC=clang LDLIBS_CRYPT= \</div>
+                <div class="line">make release facet CC=clang LDLIBS_CRYPT= \</div>
                 <div class="line cont">  CPPFLAGS_EXTRA="-I$o/openssl@3/include -I$o/sqlite/include \</div>
                 <div class="line cont">    -I$o/postgresql@16/include -I$o/mariadb-connector-c/include \</div>
                 <div class="line cont">    -I$o/mariadb-connector-c/include/mariadb" \</div>
