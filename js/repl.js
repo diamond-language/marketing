@@ -362,6 +362,7 @@ if (root) {
     if (!example) return playing;
     if (narration) narration.fast = true;
     clearTimeout(rotateTimer);
+    heldForHover = false;
     playing = playing.then(async () => {
       const instance = repl || await load().catch(() => null);
       if (!instance) return;
@@ -384,18 +385,21 @@ if (root) {
   };
 
   // The rotation: after each example, the next one plays, until the visitor selects or types in
-  // the input. It waits
-  // while the pointer is over the REPL, while the REPL is scrolled out of view, and while the
-  // tab is hidden, and it doesn't run at all with reduced motion.
+  // the input. It waits while the REPL is scrolled out of view and while the tab is hidden, and
+  // it doesn't run at all with reduced motion. A pointer over the REPL earns each example one
+  // extra pause, no more: a mouse simply left resting on the window must not stop the rotation.
   let rotateTimer = 0;
   let hovered = false;
+  let heldForHover = false;
   let visible = true;
   const rotate = () => {
     clearTimeout(rotateTimer);
     if (touched || reducedMotion.matches) return;
     rotateTimer = setTimeout(() => {
       if (touched) return;
-      if (busy || hovered || !visible || document.hidden) { rotate(); return; }
+      if (busy || !visible || document.hidden) { rotate(); return; }
+      if (hovered && !heldForHover) { heldForHover = true; rotate(); return; }
+      heldForHover = false;
       const next = (EXAMPLES.findIndex((each) => each.id === current) + 1) % EXAMPLES.length;
       play(EXAMPLES[next].id);
     }, ROTATE_PAUSE);
