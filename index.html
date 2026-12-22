@@ -913,8 +913,8 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
       <div class="section-head">
         <span class="eyebrow"><span class="dot"></span> Install</span>
         <h2>Build it, run it, ship it</h2>
-        <p>Fedora 44 and 45, Ubuntu 26.04 and 24.04, and Debian 13 install from a package, mise installs d6 on other
-          glibc Linux distributions, and other platforms build from source
+        <p>Fedora 44 and 45, Ubuntu 26.04 and 24.04, and Debian 13 install from a package, mise installs a static d6 on any
+          other Linux, and other platforms build from source
           (<a href="/docs/guide/getting-started.html#1-install">how they compare</a>). Bytecode is cached automatically between runs,
           and <code>d6 build</code> produces a self-contained native binary when you're
           ready to ship. Building from source needs a C23 compiler
@@ -988,8 +988,8 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
               </div>
             </div>
           </div>
-          <p class="tab-caption">The prebuilt tarball runs on Linux with glibc 2.38 or later, on x86-64-v3 or 64-bit
-            ARM, with the SQLite, libpq, MariaDB and zlib libraries installed. OpenSSL is built in.
+          <p class="tab-caption">The prebuilt tarball is static: it runs on any Linux on x86-64 or 64-bit ARM, glibc or
+            musl, with nothing to install. It has no JIT, and its <code>d6 build</code> appends but can't link.
             mise offers a new release 24 hours after it's published. The plugin needs what a
             source build needs, and has each release as soon as it's tagged.
             <a href="/docs/guide/getting-started.html#with-mise">Exact requirements and trade-offs</a>.</p>
