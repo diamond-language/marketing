@@ -81,3 +81,10 @@ test('completion uses session receivers and leaves evaluation working', () => {
   assert(result.labels.every((label) => label.startsWith('ma')));
   assert.deepEqual(repl.submit('words.length()'), {kind: 'ok', text: '2'});
 });
+test('the page has the sqlite3 cut', () => {
+  repl.submit('require_cut "sqlite3"');
+  repl.submit('db = SQLite3.open(":memory:")');
+  repl.submit('db.execute("CREATE TABLE people (name TEXT, age INTEGER)")');
+  repl.submit('db.execute("INSERT INTO people VALUES (?, ?)", ["Ada", 36])');
+  assert.deepEqual(repl.submit('db.query("SELECT * FROM people")'), {kind: 'ok', text: '[{name: Ada, age: 36}]'});
+});

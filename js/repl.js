@@ -168,7 +168,7 @@ if (root) {
   const load = () => {
     if (loading) return loading;
     statusEl.textContent = 'Loading the interpreter…';
-    // The cuts the REPL can `require_cut` (Mjolnir and Arel), fetched beside the module.
+    // The cuts the REPL can `require_cut` (tools/bundle_cuts.mjs lists them), fetched beside the module.
     const cuts = fetch(new URL('../wasm/cuts.json', import.meta.url))
       .then((response) => (response.ok ? response.json() : {}))
       .catch(() => ({}));
