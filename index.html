@@ -245,7 +245,7 @@ changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Chan
 <span class="tok-kw">when</span> <span class="tok-const">Mjolnir</span>::<span class="tok-const">Ok</span>  <span class="tok-kw">then</span> <span class="tok-str">"saved"</span>
 <span class="tok-kw">when</span> <span class="tok-const">Mjolnir</span>::<span class="tok-const">Err</span> <span class="tok-kw">then</span> <span class="tok-str">"rejected"</span>
 <span class="tok-kw">end</span></code></pre>
-          <p class="familiar-packages"><a href="https://github.com/diamond-language/d6/blob/main/docs/packages.md" target="_blank" rel="noopener">All packages &rarr;</a></p>
+          <p class="familiar-packages"><a href="/docs/cuts/index.html">All packages &rarr;</a></p>
         </article>
       </div>
       </div>
@@ -264,22 +264,22 @@ changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Chan
       </div>
       <div class="whats-new">
         <article class="new-card">
-          <h3>Binaries without a C compiler</h3>
-          <p><code>d6 build</code> copies <code>d6</code> and appends your program: no <code>gcc</code>,
-            no development packages. The binaries ran 9&ndash;19% faster than linked ones.
-            <a href="/docs/reference/release-2.3.0.html#d6-build-without-a-c-compiler">How it works</a>.</p>
+          <h3>One tarball for any Linux</h3>
+          <p>The release tarball is now a static build that needs no shared libraries.
+            <code>mise use github:diamond-language/d6</code> installs it on any x86-64 or arm64
+            Linux. <a href="/docs/reference/release-2.6.0.html#the-tarball">What it leaves out</a>.</p>
         </article>
         <article class="new-card">
-          <h3>Build for another CPU</h3>
-          <p><code>d6 build --runtime</code> appends to another <code>d6</code> of the same version,
-            such as the arm64 one from a release tarball, from any host, macOS included.
-            <a href="/docs/reference/release-2.3.0.html#building-for-another-cpu">An example</a>.</p>
+          <h3>Desktop windows</h3>
+          <p>The <code>window</code> cut opens a web page in a Linux desktop window, and the page
+            calls your d6 functions with <code>d6.call</code>.
+            <a href="/docs/cuts/window.html">Build a window</a>.</p>
         </article>
         <article class="new-card">
-          <h3>Completion while you type</h3>
-          <p>The language server completes <code>receiver.</code>, partial names and unclosed calls
-            in code that doesn't compile yet, and hover shows inferred types.
-            <a href="/docs/reference/release-2.2.0.html#editors">What's new in editors</a>.</p>
+          <h3>Ready for 3.0</h3>
+          <p>In d6 3.0 the database drivers become cuts. 2.6 warns where a program needs one, and
+            <code>facet new web shop -d postgresql</code> starts a project that has it.
+            <a href="/docs/reference/databases.html#the-database-cuts">The steps</a>.</p>
         </article>
       </div>
 
@@ -304,7 +304,7 @@ changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Chan
       </div>
 
       <div class="feature-grid">
-        <a class="feature-card" href="https://github.com/diamond-language/d6/blob/main/docs/callables.md" target="_blank" rel="noopener">
+        <a class="feature-card" href="/docs/reference/callables.html">
           <div class="feature-head">
           <div class="feature-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 4L1 9L4 14M14 4L17 9L14 14M11 2L7 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -327,7 +327,7 @@ changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Chan
             classes, checked before the program runs. See them below.</p>
         </a>
 
-        <a class="feature-card" href="https://github.com/diamond-language/d6/blob/main/docs/runtime-reference.md#no-ast" target="_blank" rel="noopener">
+        <a class="feature-card" href="/docs/reference/runtime-reference.html#no-ast">
           <div class="feature-head">
           <div class="feature-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 9H12M9 6V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -339,7 +339,7 @@ changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Chan
             no interpreter needed at runtime.</p>
         </a>
 
-        <a class="feature-card" href="https://github.com/diamond-language/d6/blob/main/docs/threads.md#isolated-heaps" target="_blank" rel="noopener">
+        <a class="feature-card" href="/docs/reference/threads.html#isolated-heaps">
           <div class="feature-head">
           <div class="feature-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="4" cy="4" r="2.2" stroke="currentColor" stroke-width="1.5"/><circle cx="14" cy="4" r="2.2" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="14" r="2.2" stroke="currentColor" stroke-width="1.5"/><path d="M5.8 5.2L7.5 12.2M12.2 5.2L10.5 12.2" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -347,23 +347,23 @@ changeset = <span class="tok-const">Mjolnir</span>::<span class="tok-const">Chan
           <h3>No shared mutable state</h3>
         </div>
           <p>Threads use isolated heaps; values copy across boundaries. A <code>Channel</code>
-            gives threads an ongoing mailbox, and a <code>Supervisor</code> restarts a crashed
-            worker automatically — Erlang's <code>one_for_one</code>, not exception handling.</p>
+            gives threads an ongoing mailbox, and a <code>Supervisor</code> restarts a worker
+            that crashes.</p>
         </a>
 
-        <a class="feature-card" href="https://github.com/diamond-language/d6/blob/main/docs/sandbox.md" target="_blank" rel="noopener">
+        <a class="feature-card" href="/docs/reference/sandbox.html">
           <div class="feature-head">
           <div class="feature-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2L3 5v4c0 4 2.7 6.2 6 7 3.3-.8 6-3 6-7V5L9 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           </div>
-          <h3>Sandboxing built into the language</h3>
+          <h3>A sandbox in the language</h3>
         </div>
           <p><code>d6 --sandbox</code> denies files, network, databases, subprocesses and signal
-            handlers, each allowable by name, with budgets on instructions, time and memory —
-            checked at each opcode, not bolted on with a wrapper.</p>
+            handlers. You allow back what a program needs, by name, and can limit its instructions,
+            time and memory.</p>
         </a>
 
-        <a class="feature-card" href="https://github.com/diamond-language/d6/blob/main/docs/classes-and-modules.md#compile_method" target="_blank" rel="noopener">
+        <a class="feature-card" href="/docs/reference/classes-and-modules.html#compile_method">
           <div class="feature-head">
           <div class="feature-icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 13L13 3M13 3H7M13 3V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -612,7 +612,7 @@ half(settings[<span class="tok-str">"port"</span>])                 <span class=
         <li class="stage">
           <span class="stage-step">05</span>
           <h3>JIT</h3>
-          <p>The opt-in JIT compiles hot typed functions on glibc Linux x86-64.
+          <p>The opt-in JIT compiles hot functions on glibc Linux x86-64.
             Other platforms and unsupported operations use the interpreter.</p>
         </li>
       </ol>
@@ -632,8 +632,8 @@ half(settings[<span class="tok-str">"port"</span>])                 <span class=
         </div>
         <div class="internals-card">
           <h3>Capability sandbox</h3>
-          <p><code>--sandbox</code> checks filesystem, network, and subprocess access at each
-            native opcode, with resource budgets and a per-capability allow-list.</p>
+          <p><code>--sandbox</code> is checked inside the VM, where a program opens a file, a
+            socket, a database or another process, so it covers the cuts you load too.</p>
         </div>
         <div class="internals-card">
           <h3>Tooling in the box</h3>
@@ -880,12 +880,12 @@ puts(even?(<span class="tok-num">1_000_000</span>))</code></pre>
 facet init demo
 facet add mjolnir
 facet install</code></pre>
-          <p class="familiar-packages"><a href="https://cuts.rolld6.codes" target="_blank" rel="noopener">View on the registry &rarr;</a></p>
+          <p class="familiar-packages"><a href="https://cuts.rolld6.codes/cuts/mjolnir" target="_blank" rel="noopener">View on the registry &rarr;</a></p>
         </article>
         <article class="new-card">
           <h3>Queries and associations</h3>
-          <p>Declare associations once, then load them explicitly. Database access is
-            explicit; query counts depend on the operation and database dialect.</p>
+          <p>Declare associations once, then load them when you need them. One
+            <code>preload</code> fetches the posts of every user in the list with one query.</p>
           <pre><code>users.<span class="tok-fn">has_many</span>(<span class="tok-str">&quot;posts&quot;</span>, posts, <span class="tok-str">&quot;user_id&quot;</span>)
 
 matching = users.<span class="tok-fn">query</span>()
@@ -913,13 +913,10 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
       <div class="section-head">
         <span class="eyebrow"><span class="dot"></span> Install</span>
         <h2>Build it, run it, ship it</h2>
-        <p>Fedora 44 and 45, Ubuntu 26.04 and 24.04, and Debian 13 install from a package, mise installs d6 on any
-          other Linux, and other platforms build from source
-          (<a href="/docs/guide/getting-started.html#1-install">how they compare</a>). Bytecode is cached automatically between runs,
-          and <code>d6 build</code> produces a self-contained native binary when you're
-          ready to ship. Building from source needs a C23 compiler
-          (GCC 14+ or Clang 19+). On x86-64, packages and source builds need x86-64-v3
-          (AVX2, BMI2, FMA). Pick your platform to get started.</p>
+        <p>Fedora 44 and 45, Ubuntu 26.04 and 24.04, and Debian 13 have packages. mise installs d6 on
+          any other Linux, and other platforms build from source with GCC 14+ or Clang 19+
+          (<a href="/docs/guide/getting-started.html#1-install">how they compare</a>). On x86-64,
+          packages and source builds need a CPU with x86-64-v3 (AVX2, BMI2, FMA).</p>
       </div>
 
       <div class="tabs" data-group="install">
@@ -933,10 +930,9 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
           <button class="tab-btn" data-tab="macos" role="tab" aria-selected="false">macOS</button>
         </div>
 
-        <p class="platform-note">Fedora is the maintainer's own dev machine and Ubuntu runs
-          the package registry and four apps in production, on top of both getting full CI coverage. Alpine, FreeBSD,
-          and macOS are currently validated on GitHub Actions only — if you hit a problem
-          there, please
+        <p class="platform-note">d6 is developed on Fedora, and Ubuntu runs the package registry and five
+          web apps in production. Both get the full test suite on every change. Alpine, FreeBSD and
+          macOS are tested on GitHub Actions only, so if you hit a problem there, please
           <a href="https://github.com/diamond-language/d6/issues" target="_blank" rel="noopener">open an issue</a>
           or a PR.</p>
 
@@ -1011,7 +1007,7 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
                 <div class="line">apk add bash git make gcc musl-dev openssl-dev sqlite-dev libpq-dev \</div>
                 <div class="line cont">  mariadb-connector-c-dev zlib-dev libucontext libucontext-dev</div>
                 <div class="line comment gap"># Download the source</div>
-                <div class="line">git clone https://github.com/diamond-language/d6.git</div>
+                <div class="line">git clone -b v2.6.1 https://github.com/diamond-language/d6.git</div>
                 <div class="line">cd d6</div>
                 <div class="line comment gap"># Build d6 (musl takes its ucontext functions from libucontext)</div>
                 <div class="line">make release facet LDLIBS_EXTRA=-lucontext</div>
@@ -1038,7 +1034,7 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
                 <div class="line">pkg install bash git gmake sqlite3 openssl postgresql16-client \</div>
                 <div class="line cont">  mariadb-connector-c</div>
                 <div class="line comment gap"># Download the source</div>
-                <div class="line">git clone https://github.com/diamond-language/d6.git</div>
+                <div class="line">git clone -b v2.6.1 https://github.com/diamond-language/d6.git</div>
                 <div class="line">cd d6</div>
                 <div class="line comment gap"># Build d6 (FreeBSD's GNU Make is gmake, not make)</div>
                 <div class="line">gmake release facet CC=clang \</div>
@@ -1070,7 +1066,7 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
                 <div class="line">export PATH="$o/coreutils/libexec/gnubin:$PATH"</div>
                 <div class="line">export PATH="$o/gnu-sed/libexec/gnubin:$o/bash/bin:$PATH"</div>
                 <div class="line comment gap"># Download and build d6</div>
-                <div class="line">git clone https://github.com/diamond-language/d6.git</div>
+                <div class="line">git clone -b v2.6.1 https://github.com/diamond-language/d6.git</div>
                 <div class="line">cd d6</div>
                 <div class="line">make release facet CC=clang LDLIBS_CRYPT= \</div>
                 <div class="line cont">  CPPFLAGS_EXTRA="-I$o/openssl@3/include -I$o/sqlite/include \</div>
@@ -1133,7 +1129,7 @@ repo.<span class="tok-fn">transaction</span>() <span class="tok-kw">do</span> |t
           <span class="arrow" aria-hidden="true">&rarr;</span>
         </a>
         <a class="doc-link" href="docs/reference/deployment.html">
-          <span><span class="label">Deployment</span><span class="sub">d6 build, AOT kit, make install</span></span>
+          <span><span class="label">Deployment</span><span class="sub">One binary, servers, static and cross builds</span></span>
           <span class="arrow" aria-hidden="true">&rarr;</span>
         </a>
       </div>
